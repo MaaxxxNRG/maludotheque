@@ -78,6 +78,7 @@ nav button[aria-pressed=true]{font-weight:600;opacity:1;box-shadow:inset 0 -6px 
 .chip small{font-size:14px;opacity:.75}.chip.none:not([aria-pressed=true]){opacity:.5}
 .chip{min-height:44px;min-width:44px;padding:0 14px;border-radius:4px;font-weight:500;font-size:15px;background:color-mix(in srgb,var(--ink) 9%,transparent);display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .chip[aria-pressed=true]{background:var(--pb);color:var(--pi)}
+.sm{display:none}
 .line{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0 34px}
 .line p{margin:0;flex:1 1 170px;font-weight:600}
 .seg{display:flex;border-radius:4px;background:color-mix(in srgb,var(--ink) 9%,transparent);padding:3px}
@@ -85,7 +86,7 @@ nav button[aria-pressed=true]{font-weight:600;opacity:1;box-shadow:inset 0 -6px 
 .seg button::after{content:'';position:absolute;inset:-3px 0}
 .seg button[aria-pressed=true]{background:var(--pb);color:var(--pi)}
 @media (hover:hover) and (pointer:fine){.chip:not([aria-pressed=true]):hover,.btn.ghost:hover{background:color-mix(in srgb,currentColor 26%,transparent)}}
-@media(max-width:600px){nav{gap:6px}nav button{font-size:15px;min-height:48px;text-align:center}.find{flex:1 1 0}h1{flex:1 1 100%}.lg{display:none}#add{padding:0 14px}.line{margin-bottom:30px}}
+@media(max-width:600px){nav{gap:6px}nav button{font-size:15px;min-height:48px;text-align:center}.find{flex:1 1 0}h1{flex:1 1 100%}.lg{display:none}.sm{display:inline}#add{padding:0 14px}.line{margin-bottom:30px}}
 </style>
 <div class="wrap">
 <header>
@@ -102,7 +103,8 @@ nav button[aria-pressed=true]{font-weight:600;opacity:1;box-shadow:inset 0 -6px 
 <div class="line">
   <p id="count" role="status"></p>
   <button class="chip" id="prets" hidden></button>
-  <button class="btn ghost" id="luck"><svg class="i" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3"/><path d="M7 7h.01M13 13h.01M10 10h.01"/></svg>Tirer un jeu au sort</button>
+  <div id="duo" class="duobar" role="group" aria-label="Options écran ouvert" hidden><button class="btn ghost" id="d-vs"><svg class="i" aria-hidden="true"><rect x="2" y="4" width="6.500" height="12" rx="1"/><rect x="11.500" y="4" width="6.500" height="12" rx="1"/></svg><span>Comparer</span></button><button class="btn ghost" id="d-du"><svg class="i" aria-hidden="true"><circle cx="6" cy="7" r="3"/><circle cx="14" cy="7" r="3"/><path d="M2 17c0-5 8-5 8 0M10 17c0-5 8-5 8 0"/></svg>Choisir à deux</button></div>
+  <button class="btn ghost" id="luck" aria-label="Tirer un jeu au sort"><svg class="i" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3"/><path d="M7 7h.01M13 13h.01M10 10h.01"/></svg><span><span class="lg">Tirer un jeu a</span><span class="sm">A</span>u sort</span></button>
   <div class="seg" role="group" aria-label="Présentation des boîtes"><button data-mode="face">De face</button><button data-mode="dos">De tranche</button></div>
 </div>
 
@@ -219,7 +221,56 @@ fieldset{border:0;margin:0;padding:0}
 @media(min-width:761px){#edit .stage{position:sticky;top:0;height:100vh;align-self:start;margin-block:-28px}}
 @media(max-width:760px){.sheet{grid-template-columns:minmax(0,1fr);align-content:start;gap:14px;padding-top:16px}.stage{gap:12px}.shops{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<dialog id="fiche" aria-labelledby="f-nom"><div class="sheet">
+<style>
+/* iPhone Duo. Fermé : l'essentiel remonte. Ouvert en largeur : un livre, l'étagère à gauche, le jeu à droite, rien sur la pliure. */
+.duobar{display:flex;flex-wrap:wrap;gap:8px}
+#page{display:none}
+[data-livre] .wrap{width:50%;max-width:none;margin:0;padding:0 24px 0 16px}
+[data-livre] .lg{display:none}[data-livre] .sm{display:inline}
+[data-livre] nav{gap:6px}[data-livre] nav button{font-size:15px;min-height:48px;text-align:center}
+[data-livre] header{padding-top:16px}[data-livre] h1{font-size:34px;flex:1 1 100%}[data-livre] .find{flex:1 1 0}
+[data-livre] .line{margin-bottom:28px}
+[data-livre] #page{display:flex;flex-direction:column;gap:14px;position:fixed;inset:0 0 0 50%;padding:16px 16px 16px 24px;background:linear-gradient(90deg,#0006,#0000 28px),var(--back);color:var(--cream);overflow:hidden auto;overscroll-behavior:contain;transition:background-color .6s ease;--pb:var(--cream);--pi:var(--dark)}
+.vide{margin:auto 0;text-align:center;display:grid;justify-items:center;gap:10px;padding:10px}
+.vide svg{height:96px;width:60px}.vide h2{font:400 28px/1.1 var(--display);margin:6px 0 0}.vide p{margin:0;max-width:34ch}
+#page .sheet{min-height:0;padding:0;margin:auto 0;max-width:none;width:100%;grid-template-columns:168px minmax(0,1fr);gap:18px;align-items:start;align-content:start}
+#page .stage{gap:8px;position:sticky;top:0}#page .turn{min-height:calc(var(--h) + 24px)}
+#page .stage .btn{padding:0 12px;font-size:15px}
+#page .panel{background:none;box-shadow:none;padding:0}#page .panel h2{font-size:28px;margin-bottom:12px}
+#page .facts{grid-template-columns:minmax(0,1fr);gap:6px;margin-bottom:14px}#page .facts>div{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:baseline}
+#page .facts dd{font-size:18px}#page .where{margin-bottom:14px}#page .pret{padding-top:14px;margin-bottom:14px}
+[data-livre] #toast{left:25%;max-width:calc(50% - 32px)}
+[data-livre] #edit .sheet{max-width:none;padding-inline:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
+[data-livre] dialog #toast{left:50%}
+@media(max-height:480px) and (min-width:560px){#fiche .sheet{grid-template-columns:minmax(0,.7fr) minmax(0,1fr);padding-block:14px;gap:20px}#fiche .panel h2{font-size:28px;margin-bottom:10px}.turn{min-height:calc(var(--h) + 24px)}}
+/* comparer */
+#vs{background:var(--back)}
+.vs{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 48px;padding:16px;align-content:center;position:relative}
+.vs::before,.duel::before{content:'';position:absolute;inset:0 calc(50% - 1px);background:#fff3;pointer-events:none}
+.vs section{display:contents}.vs .turn{min-height:calc(var(--h) + 34px)}
+.vs h2{font:400 clamp(22px,3.4vw,32px)/1.08 var(--display);margin:0 0 10px;text-align:center;overflow-wrap:break-word}
+.vs dl{display:contents}.vs .cel{border-top:1px solid #fff3;padding:5px 0;text-align:center}
+.vs dt{font-size:14px;opacity:.86}.vs dd{margin:0;font-weight:600;overflow-wrap:break-word}.vs .mieux dd{color:var(--brass)}
+.vs .btn{margin:12px auto 0}
+/* choisir à deux : posé à plat, chacun lit de son côté */
+#duel{overflow:hidden;background:var(--back)}
+.duel{position:relative;width:100%;height:100%;overflow:hidden;touch-action:manipulation}
+.cote{position:absolute;display:grid;place-items:center}
+.cote .in2{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;padding:24px;box-sizing:border-box}
+.cote:first-child{background:#fff1}
+.cote img,.cote .cv{max-width:210px;max-height:230px;width:auto;height:auto;border-radius:2px;display:block;box-shadow:0 14px 26px -10px #000c}
+.cote .cv{width:150px;height:190px;display:grid;place-items:center;text-align:center;padding:12px;font:400 20px/1.1 var(--display);overflow-wrap:anywhere}
+.cote h2{font:400 30px/1.06 var(--display);margin:0 0 6px;overflow-wrap:break-word}.cote p{margin:0 0 16px}
+.cote .acts .btn{min-height:56px;min-width:96px;font-size:18px}
+.cote .fin{grid-column:1/-1;text-align:center}.cote .fin .acts{justify-content:center}
+@media(orientation:portrait){.duel::before{inset:calc(50% - 1px) 0}.cote{left:0;right:0;height:50%}.cote:first-child{top:0}.cote:nth-child(2){bottom:0}.cote .in2{width:100%;height:100%}.cote:first-child .in2{rotate:180deg}}
+@media(orientation:landscape){.cote{top:0;bottom:0;width:50%}.cote:first-child{left:0}.cote:nth-child(2){right:0}.cote .in2{width:100vh;width:100dvh;height:50vw}.cote:first-child .in2{rotate:90deg}.cote:nth-child(2) .in2{rotate:-90deg}}
+@media(max-width:480px){.cote .in2{gap:14px;padding:14px}.cote img{max-width:120px;max-height:170px}.cote .cv{width:110px;height:140px;font-size:16px}.cote h2{font-size:22px}.cote .acts .btn{min-width:72px;padding:0 12px}.vs{gap:0 24px}}
+</style>
+<aside id="page" aria-label="Le jeu choisi"><div class="vide" id="vide"><svg aria-hidden="true" viewBox="0 0 60 96"><use href="#d-pion"/></svg><h2>Ton iPhone Duo est ouvert</h2><p>Touche un jeu à gauche : sa boîte vient se poser ici.</p></div></aside>
+<dialog id="vs" aria-label="Comparer deux jeux"></dialog>
+<dialog id="duel" aria-label="Choisir un jeu à deux"><div class="duel"><div class="cote"></div><div class="cote"></div></div></dialog>
+<dialog id="fiche" aria-labelledby="f-nom"><div class="sheet" id="f-sheet">
   <div class="stage"><div class="turn" id="turn"></div><button class="btn ghost" id="flip" type="button">Retourner la boîte</button></div>
   <div class="panel" id="info"></div>
 </div></dialog>
@@ -395,6 +446,7 @@ let tt,undo,done;
 function toast(t,u,d){if(done){done();done=null}const e=$('toast');const host=document.querySelector('dialog[open]')||document.body;host.append(e);e.firstElementChild.textContent=t;undo=u;done=d;e.lastElementChild.hidden=!u;requestAnimationFrame(()=>e.classList.add('on'));clearTimeout(tt);tt=setTimeout(()=>{e.classList.remove('on');if(done){done();done=null}},u?7000:4500)}
 $('toast').lastElementChild.onclick=()=>{done=null;$('toast').classList.remove('on');undo?.()};
 
+let open=null,from=null,livre=false;
 /* ---- faire tourner une boîte ---- */
 function spinner(el){let x=-7,y=28,vy=0,down=null,raf;const c=()=>el.querySelector('.cube'),set=()=>{const q=c();if(q){q.style.setProperty('--x',x+'deg');q.style.setProperty('--y',y+'deg')}};
   el.addEventListener('pointerdown',e=>{if(down!==null)return;down=e.pointerId;el.setPointerCapture(e.pointerId);cancelAnimationFrame(raf);c()?.classList.remove('ease');vy=0});
@@ -403,18 +455,17 @@ function spinner(el){let x=-7,y=28,vy=0,down=null,raf;const c=()=>el.querySelect
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   return{reset(){cancelAnimationFrame(raf);x=-7;y=28;set()},set,flip(){cancelAnimationFrame(raf);const q=c();q.classList.add('ease');q.offsetWidth;y=Math.round((y-28)/180)*180+208;set()}}}
 const spinF=spinner($('turn')),spinP=spinner($('prev'));
-const big=g=>{const H=innerWidth<=760?200:310,d=dims(g,H);const m=Math.min(innerWidth*.68,340);if(d.w>m){const k=m/d.w;d.w=m;d.h*=k;d.t*=k}return d};
+const big=(g,H0,m0)=>{const H=H0||(livre&&open?205:innerWidth<=760?200:310),d=dims(g,H);const m=m0||(livre&&open?150:Math.min(innerWidth*.68,340));if(d.w>m){const k=m/d.w;d.w=m;d.h*=k;d.t*=k}return d};
 
 /* ---- fiche ---- */
-let open=null,from=null;
 function info(g,form){const p=pret(g),qui=[...new Set(games.map(x=>pret(x)?.a).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
   $('info').innerHTML=`<h2 id="f-nom">${esc(g.name)}</h2><dl class="facts"><div><dt>${tags(g).length>1?'Genres':'Genre'}</dt><dd>${tags(g).map(esc).join('<br>')||'À préciser'}</dd></div><div><dt>Durée</dt><dd>${esc(g.dur?temps(g.dur):'À préciser')}</dd></div><div><dt>Joueurs</dt><dd>${esc(g.min||g.max?joueurs(g).replace(/ joueurs?$/,''):'À préciser')}</dd></div></dl><div class="where"><div class="map" aria-hidden="true">${PLACES.map((_,i)=>`<i class="${g.place===i?'on':''}"></i>`).join('')}</div><div>${p?'Sa place au retour':'Dans ton étagère'}<br><b>${esc(PLACES[g.place]||'Place à préciser')}</b></div></div><div class="pret">${form?`<form id="p-form"><div class="deuxc"><div><label for="p-a">Prêté à</label><input class="in" id="p-a" list="p-qui" required pattern=".*\\S.*" title="Écris le nom de la personne" maxlength="60" autocomplete="off" placeholder="Ex. Camille" value="${esc(p?.a)}"><datalist id="p-qui">${qui.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div><div><label for="p-le">Date du prêt</label><input class="in" id="p-le" type="date" required max="${jour()}" value="${esc(p?.le||jour())}"></div></div><div class="acts"><button class="btn" id="p-ok">Enregistrer le prêt</button><button type="button" class="btn ghost" id="p-non">Annuler</button></div></form>`:p?`<p>Prêté à<b>${esc(p.a)}</b>${esc(depuis(p.le))}</p><div class="acts"><button class="btn ghost" id="f-rendu">Il est rendu</button><button class="btn ghost" id="f-pret">Modifier le prêt</button></div>`:'<button class="btn ghost" id="f-pret">Prêter ce jeu</button>'}</div><div class="acts"${form?' hidden':''}><button class="btn" id="f-ok" autofocus>${p?'Fermer':'Remettre en place'}</button><button class="btn ghost" id="f-ed">Modifier</button><button class="btn ghost" id="f-del">Supprimer</button></div>`;}
 /* noter, corriger ou clore un prêt ; la fiche reste ouverte */
 async function lend(g,p,msg,back){const n={...g};if(p)n.pret=p;else delete n.pret;try{await put(n);if(open===g.id){info(n);$(p?'f-rendu':'f-pret')?.focus()}toast(msg,back&&(()=>lend(n,back,'Prêt rétabli.')))}catch(x){oops(x);const b=$('p-ok')||$('f-rendu');if(b)b.disabled=false}}
 $('info').addEventListener('submit',e=>{e.preventDefault();const g=games.find(x=>x.id===open),a=$('p-a').value.trim().replace(/\s+/g,' ');if(!g||!a)return;$('p-ok').disabled=true;lend(g,{a,le:$('p-le').value},'Prêt noté.')});
-function show(g,kbd,at){open=g.id;const d=big(g);$('turn').innerHTML=cube(g,d,true);$('turn').style.setProperty('--h',d.h+'px');spinF.reset();
+function show(g,kbd,at){document.querySelectorAll('.game.out').forEach(x=>x.classList.remove('out'));open=g.id;const d=big(g);$('turn').innerHTML=cube(g,d,true);$('turn').style.setProperty('--h',d.h+'px');spinF.reset();
   info(g);
-  const n=at||nodes.get(g.id);from=n?.isConnected?n:null;const r=from?.getBoundingClientRect();$('fiche').showModal();$('fiche').scrollTop=0;
+  const n=at||nodes.get(g.id);from=n?.isConnected?n:null;const r=from?.getBoundingClientRect();if(livre){$('vide').hidden=true;$('f-sheet').hidden=false;$('page').scrollTop=0}else{$('fiche').showModal();$('fiche').scrollTop=0}
   if(from)from.classList.add('out');
   if(!kbd&&!calm()){const q=$('turn').querySelector('.cube');if(r){const b=$('turn').getBoundingClientRect(),x=r.left+r.width/2-b.left-b.width/2,y=r.top+r.height/2-b.top-b.height/2,s=r.height/d.h;
       $('turn').animate([{transform:`translate(${x}px,${y}px) scale(${s})`},{transform:'none'}],{duration:520,easing:'cubic-bezier(.32,.72,0,1)'});
@@ -425,9 +476,10 @@ async function hide(then){if(closing)return;closing=true;const n=from?.isConnect
   if(!then&&!calm()&&r){const b=$('turn').getBoundingClientRect(),q=$('turn').querySelector('.cube');$('info').animate([{opacity:1},{opacity:0}],{duration:140,fill:'forwards'}).finished.then(a=>setTimeout(()=>a.cancel(),260));
     q.animate([{transform:getComputedStyle(q).transform},{transform:`rotateX(0deg) rotateY(${S.mode==='dos'?90:0}deg)`}],{duration:300,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'});
     await $('turn').animate([{transform:'none'},{transform:`translate(${r.left+r.width/2-b.left-b.width/2}px,${r.top+r.height/2-b.top-b.height/2}px) scale(${r.height/b.height*1.12})`}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'}).finished}
-  document.querySelectorAll('.game.out').forEach(x=>x.classList.remove('out'));document.body.append($('toast'));$('fiche').close();closing=false;open=null;then?then():n?.querySelector('.box')?.focus({preventScroll:true})}
+  document.querySelectorAll('.game.out').forEach(x=>x.classList.remove('out'));document.body.append($('toast'));$('fiche').close();if(livre){$('f-sheet').hidden=true;$('vide').hidden=false}closing=false;open=null;then?then():n?.querySelector('.box')?.focus({preventScroll:true})}
 $('fiche').addEventListener('cancel',e=>{e.preventDefault();hide()});
-$('fiche').addEventListener('click',e=>{const t=e.target;if(t.id==='f-ok'||t.matches('.sheet,.stage,dialog'))return hide();
+$('fiche').addEventListener('click',e=>{if(e.target===$('fiche'))hide()});
+$('f-sheet').addEventListener('click',e=>{const t=e.target;if(t.id==='f-ok'||!livre&&t.matches('.sheet,.stage'))return hide();
   const g=games.find(x=>x.id===open);if(!g)return;
   if(t.id==='f-pret'){info(g,true);$('p-a').focus()}
   if(t.id==='p-non'){info(g);$('f-pret').focus()}
@@ -503,7 +555,7 @@ $('filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.da
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;draw(true)});
 $('q').oninput=e=>{S.q=e.target.value.trim();draw(false)};
 $('add').onclick=()=>ready?edit():toast('Tes jeux chargent encore, un instant.');
-$('case').addEventListener('click',async e=>{const n=e.target.closest('.game');if(n){const g=games.find(x=>x.id===n.dataset.id);if(g)show(g,e.detail===0,n);return}
+$('case').addEventListener('click',async e=>{const n=e.target.closest('.game');if(n){const g=games.find(x=>x.id===n.dataset.id);if(g&&!choisir(g))show(g,e.detail===0,n);return}
   const a=e.target.closest('[data-do]')?.dataset.do;if(a==='add')edit();if(a==='clear'){S.genre=[];S.nb=S.dur=S.place=null;S.pret=false;S.q=$('q').value='';draw(true)}
   if(a==='ex'){e.target.disabled=true;const l=EX.map((x,i)=>({id:uid()+i,name:x[0],genres:x[1],min:x[2],max:x[3],dur:x[4],place:x[5],ex:true,at:Date.now()}));try{for(const g of l)await put(g)}catch(x){oops(x);e.target.disabled=false}}
   const s=e.target.closest('.deco svg,.bare svg');if(s&&!calm()&&s.innerHTML.includes('sablier'))s.animate([{transformOrigin:'50% 50%',rotate:'0deg'},{transformOrigin:'50% 50%',rotate:'180deg'}],{duration:700,easing:'cubic-bezier(.77,0,.175,1)'})});
@@ -515,6 +567,51 @@ $('prets').onclick=()=>{S.pret=!S.pret;draw(true)};
 $('luck').onclick=async()=>{const l=shown().filter(g=>!pret(g));if(!l.length||drawing)return;drawing=true;const g=l[Math.random()*l.length|0];
   if(!calm()&&l.length>1){const N=Math.min(9,l.length+3);for(let i=0;i<=N;i++){const x=i===N?g:l[Math.random()*l.length|0],n=nodes.get(x.id);if(i===N)n?.scrollIntoView({block:'center',behavior:'smooth'});n?.classList.add('pick');await new Promise(r=>setTimeout(r,i===N?520:70+i*i*3));n?.classList.remove('pick')}}
   drawing=false;if(!document.querySelector('dialog[open]')&&games.some(x=>x.id===g.id))show(g)};
+
+/* ---- iPhone Duo ----
+   Safari le présente comme un iPhone ordinaire. Son écran, lui, est unique : côté court / côté long autour de 0,69, contre 0,56 au plus ailleurs.
+   Ouvert ou fermé se lit à la taille de la page, qui change quand on déplie. Pour essayer sur un ordinateur : ajouter ?duo à l'adresse. */
+const DUO=new URLSearchParams(location.search).has('duo')||/iPhone/.test(navigator.userAgent)&&Math.min(screen.width,screen.height)/Math.max(screen.width,screen.height)>.62;
+let deplie=false,vsSel=null;
+function plier(){if(!DUO)return;const o=innerWidth>=640&&innerHeight>=500,l=o&&innerWidth>innerHeight;R.dataset.duo=o?'ouvert':'ferme';
+  if(o!==deplie){deplie=o;if(!o)choix(null)}
+  $('duo').hidden=!o;if(l===livre)return;
+  const g=open&&games.find(x=>x.id===open);livre=l;R.toggleAttribute('data-livre',l);
+  if(l){$('page').prepend($('duo'));if($('fiche').open){document.body.append($('toast'));$('fiche').close()}$('page').append($('f-sheet'));$('f-sheet').hidden=!g;$('vide').hidden=!!g}
+  else{$('luck').before($('duo'));$('fiche').append($('f-sheet'));$('f-sheet').hidden=false;if(g&&!document.querySelector('dialog[open]'))$('fiche').showModal()}
+  if(g){const d=big(g);$('turn').innerHTML=cube(g,d,true);$('turn').style.setProperty('--h',d.h+'px');spinF.set()}}
+addEventListener('resize',plier);
+
+/* comparer : on touche deux boîtes, une de chaque côté de la pliure */
+function choix(v){vsSel=v;document.querySelectorAll('.game.pick').forEach(n=>n.classList.remove('pick'));if(v)v.forEach(i=>nodes.get(i)?.classList.add('pick'));$('d-vs').lastElementChild.textContent=!v?'Comparer':'Annuler';$('d-vs').setAttribute('aria-pressed',!!v)}
+$('d-vs').onclick=()=>{if(vsSel)return choix(null);const g=livre&&open;choix(g?[g]:[]);toast(g?'Touche le jeu à comparer avec '+games.find(x=>x.id===g).name+'.':'Touche deux jeux sur l\'étagère.')};
+function choisir(g){if(!vsSel)return false;if(vsSel.includes(g.id)){choix(vsSel.filter(i=>i!==g.id));return true}const v=[...vsSel,g.id];if(v.length<2){choix(v);toast('Et un deuxième.');return true}choix(null);versus(v.map(i=>games.find(x=>x.id===i)));return true}
+function versus(l){if(l.some(g=>!g))return;const H=Math.min(210,innerHeight*.25),m=(innerWidth/2-40)*.8,ds=l.map(g=>big(g,H,m)),mh=Math.max(...ds.map(d=>d.h));
+  const row=(t,f,best)=>{const v=l.map(best||(()=>0)),b=v[0]&&v[1]&&v[0]!==v[1]?Math.min(...v):null;return l.map((g,i)=>`<div class="cel${b!==null&&v[i]===b?' mieux':''}"><dt>${t}</dt><dd>${esc(f(g))}${b!==null&&v[i]===b?' (plus court)':''}</dd></div>`).join('')};
+  $('vs').innerHTML=`<div class="vs">${l.map((g,i)=>`<div class="turn" style="--h:${mh}px">${cube(g,ds[i],true)}</div>`).join('')}${l.map(g=>`<h2>${esc(g.name)}</h2>`).join('')}<dl>${row('Joueurs',g=>g.min||g.max?joueurs(g):'À préciser')}${row('Durée',g=>temps(g.dur),g=>g.dur)}${row('Genres',g=>tags(g).join(', ')||'À préciser')}${row('Place',g=>pret(g)?'Prêté à '+pret(g).a:PLACES[g.place]||'À ranger')}</dl>${l.map((g,i)=>`<button class="btn" data-vs="${esc(g.id)}">On joue à celui-ci</button>`).join('')}<button class="btn ghost" data-vs="" style="position:absolute;top:12px;right:12px;margin:0;z-index:1">Fermer</button></div>`;
+  document.body.append($('toast'));$('vs').showModal();$('vs').querySelectorAll('.turn').forEach(e=>spinner(e).set())}
+$('vs').onclick=e=>{const b=e.target.closest('[data-vs]');if(!b)return;$('vs').close();const g=games.find(x=>x.id===b.dataset.vs);if(g)show(g)};
+
+/* choisir à deux : douze jeux tirés parmi ceux affichés, chacun répond de son côté, le premier double oui gagne */
+let jeu=null;const melange=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+$('d-du').onclick=()=>{choix(null);if(distribue()){document.body.append($('toast'));$('duel').showModal()}};
+function distribue(){const l=melange(shown().filter(g=>!pret(g))).slice(0,12);if(l.length<2){toast('Il faut au moins deux jeux affichés et disponibles.');return false}
+  jeu={l,p:[0,1].map(()=>({o:melange(l),i:0,oui:new Set})),gagne:null};cotes();return true}
+function cotes(){[0,1].forEach(i=>cote(i))}
+function cote(i){const e=$('duel').querySelectorAll('.cote')[i],p=jeu.p[i],g=jeu.gagne||p.o[p.i],fini=jeu.p.every(x=>x.i>=x.o.length);
+  const im=g=>src(g)?`<img src="${esc(src(g))}" alt="">`:`<div class="cv" style="background:${look(g).c};color:${look(g).si}">${esc(g.name)}</div>`;
+  e.innerHTML='<div class="in2">'+(jeu.gagne?`${im(g)}<div><p>Vous avez dit oui tous les deux</p><h2>${esc(g.name)}</h2><p>${esc(joueurs(g))}, ${esc(temps(g.dur))}</p><div class="acts"><button class="btn" data-du="joue">On y joue</button><button class="btn ghost" data-du="encore">Rejouer</button></div></div>`
+   :fini?'<div class="fin"><h2>Aucun oui en commun</h2><p>On retente avec d\'autres jeux ?</p><div class="acts"><button class="btn" data-du="encore">Recommencer</button><button class="btn ghost" data-du="stop">Arrêter</button></div></div>'
+   :!g?'<div class="fin"><h2>À l\'autre de finir</h2><p>Tu as répondu à tout.</p><div class="acts"><button class="btn ghost" data-du="stop">Arrêter</button></div></div>'
+   :`${im(g)}<div><h2>${esc(g.name)}</h2><p>${esc(joueurs(g))}, ${esc(temps(g.dur))}<br>${p.i+1} sur ${p.o.length}</p><div class="acts"><button class="btn ghost" data-du="non">Non</button><button class="btn" data-du="oui">Oui</button><button class="btn ghost" data-du="stop">Arrêter</button></div></div>`)+'</div>'}
+function vote(b,i){const a=b.dataset.du;if(a==='stop')return $('duel').close();if(a==='encore'){if(!distribue())$('duel').close();return}if(a==='joue'){$('duel').close();return show(jeu.gagne)}
+  const p=jeu.p[i],g=p.o[p.i];if(!g||jeu.gagne)return;p.i++;if(a==='oui'){p.oui.add(g.id);if(jeu.p[1-i].oui.has(g.id))jeu.gagne=g}
+  if(jeu.gagne||p.i>=p.o.length)cotes();else{cote(i);if(!calm())$('duel').querySelectorAll('.cote')[i].querySelector('.in2').animate([{opacity:.2},{opacity:1}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)'})}}
+/* deux doigts en même temps : Safari peut avaler un clic, on lit donc le toucher directement */
+let touche=0;const surCote=e=>{const b=e.target.closest('[data-du]');return b&&[b,[...$('duel').querySelectorAll('.cote')].indexOf(b.closest('.cote'))]};
+$('duel').addEventListener('pointerup',e=>{if(e.pointerType==='mouse')return;const x=surCote(e);if(x){touche=Date.now();vote(...x)}});
+$('duel').addEventListener('click',e=>{if(e.detail&&Date.now()-touche<700)return;const x=surCote(e);if(x)vote(...x)});
+plier();
 
 /* ---- jour, nuit, système ---- */
 const mq=matchMedia('(prefers-color-scheme:dark)');let amb=ls.get('ludo-ambiance')||'auto';
